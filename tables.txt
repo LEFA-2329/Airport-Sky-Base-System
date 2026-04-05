@@ -1,0 +1,119 @@
+Database Tables Schema for SkyFlow-Air (PostgreSQL format as provided):
+
+🔷 USERS
+CREATE TABLE Users (
+    UserId SERIAL PRIMARY KEY,
+    Username VARCHAR(50) UNIQUE NOT NULL,
+    PasswordHash VARCHAR(255) NOT NULL,
+    Role VARCHAR(20) NOT NULL,
+    Email VARCHAR(100),
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    CreatedAt TIMESTAMP DEFAULT NOW()
+);
+
+🔷 AIRPORTS
+CREATE TABLE Airports (
+    AirportId SERIAL PRIMARY KEY,
+    AirportCode VARCHAR(10) UNIQUE,
+    AirportName VARCHAR(100),
+    City VARCHAR(50),
+    Country VARCHAR(50)
+);
+
+🔷 AIRCRAFT
+CREATE TABLE Aircraft (
+    AircraftId SERIAL PRIMARY KEY,
+    AircraftType VARCHAR(50),
+    RegistrationNumber VARCHAR(20),
+    Manufacturer VARCHAR(50),
+    Capacity INT,
+    Status VARCHAR(20)
+);
+
+🔷 FLIGHTS
+CREATE TABLE Flights (
+    FlightId SERIAL PRIMARY KEY,
+    FlightNumber VARCHAR(10),
+    OriginAirportId INT REFERENCES Airports(AirportId),
+    DestinationAirportId INT REFERENCES Airports(AirportId),
+    DepartureTime TIMESTAMP,
+    ArrivalTime TIMESTAMP,
+    AircraftId INT REFERENCES Aircraft(AircraftId),
+    Capacity INT,
+    CurrentOccupancy INT DEFAULT 0,
+    Status VARCHAR(20) DEFAULT 'Scheduled',
+    GateAgentId INT REFERENCES Users(UserId)
+);
+
+🔷 PASSENGERS
+CREATE TABLE Passengers (
+    PassengerId SERIAL PRIMARY KEY,
+    UserId INT REFERENCES Users(UserId),
+    PassportNumber VARCHAR(20),
+    DateOfBirth DATE,
+    Nationality VARCHAR(50),
+    ContactNumber VARCHAR(20)
+);
+
+🔷 BOOKINGS
+CREATE TABLE Bookings (
+    BookingId SERIAL PRIMARY KEY,
+    FlightId INT REFERENCES Flights(FlightId),
+    PassengerId INT REFERENCES Passengers(PassengerId),
+    SeatNumber VARCHAR(10),
+    BookingStatus VARCHAR(20) DEFAULT 'Booked',
+    BookingDate TIMESTAMP DEFAULT NOW(),
+    CheckInTime TIMESTAMP,
+    BoardingTime TIMESTAMP
+);
+
+🔷 STAFF DETAILS
+CREATE TABLE StaffDetails (
+    StaffId SERIAL PRIMARY KEY,
+    UserId INT REFERENCES Users(UserId),
+    YearsOfExperience INT,
+    Status VARCHAR(20)
+);
+
+🔷 STAFF ASSIGNMENTS
+CREATE TABLE StaffAssignments (
+    AssignmentId SERIAL PRIMARY KEY,
+    UserId INT REFERENCES Users(UserId),
+    FlightId INT REFERENCES Flights(FlightId),
+    AssignedDate TIMESTAMP DEFAULT NOW()
+);
+
+🔷 MAINTENANCE LOGS
+CREATE TABLE MaintenanceLogs (
+    MaintenanceId SERIAL PRIMARY KEY,
+    AircraftId INT REFERENCES Aircraft(AircraftId),
+    PerformedAt TIMESTAMP DEFAULT NOW(),
+    Details TEXT
+);
+
+🔷 BAGGAGE
+CREATE TABLE Baggage (
+    BaggageId SERIAL PRIMARY KEY,
+    BookingId INT REFERENCES Bookings(BookingId),
+    Weight DECIMAL,
+    Status VARCHAR(20)
+);
+
+🔷 NOTIFICATIONS
+CREATE TABLE Notifications (
+    NotificationId SERIAL PRIMARY KEY,
+    UserId INT REFERENCES Users(UserId),
+    Message TEXT,
+    CreatedAt TIMESTAMP DEFAULT NOW(),
+    IsRead BOOLEAN DEFAULT FALSE
+);
+
+🔷 AUDIT LOGS
+CREATE TABLE AuditLogs (
+    LogId SERIAL PRIMARY KEY,
+    UserId INT REFERENCES Users(UserId),
+    Action VARCHAR(100),
+    Timestamp TIMESTAMP DEFAULT NOW()
+);
+
